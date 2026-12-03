@@ -1,12 +1,72 @@
-$ bun test
+$ bun run generate && bun test
+$ bun scripts/generate.ts
+Generated 1 routes (0 files updated)
 bun test v1.4.5 (a7733435c)
 
-::group::test/smoke.test.ts:
-(pass) project is named aerial [0.04ms]
+::group::test/env.test.ts:
+(pass) configuration > .env.example lists every variable the code reads [1.59ms]
+(pass) configuration > secrets and generated files stay out of the repository [0.24ms]
 
 ::endgroup::
 
- 1 pass
- 0 fail
- 1 expect() calls
-Ran 1 test across 1 file. [3.00ms]
+::group::test/config.test.ts:
+(pass) schema > an empty configuration resolves to the defaults [0.18ms]
+(pass) schema > partial settings are merged with the defaults [0.05ms]
+(pass) schema > every problem is reported at once [0.14ms]
+(pass) schema > colors are validated and normalised [0.09ms]
+(pass) schema > a non-object configuration is rejected [0.02ms]
+(pass) loader and store > a missing file falls back to the defaults [0.86ms]
+(pass) loader and store > the repository configuration is valid [0.92ms]
+71 | 
+72 |   test('a new revision loads the changed file', async () => {
+73 |     await write('export default { server: { port: 5001 } }')
+74 |     expect((await loadAerialConfig(dir, 0)).server.port).toBe(5001)
+75 |     await write('export default { server: { port: 5002 } }')
+76 |     expect((await loadAerialConfig(dir, 1)).server.port).toBe(5002)
+                                                              ^
+error: expect(received).toBe(expected)
+
+Expected: 5002
+Received: 5001
+
+      at <anonymous> (/home/runner/work/aerial/aerial/test/config.test.ts:76:58)
+
+::error file=test/config.test.ts,line=76,col=58,title=error: expect(received).toBe(expected)::Expected: 5002%0AReceived: 5001%0A%0A      at <anonymous> (/home/runner/work/aerial/aerial/test/config.test.ts:76:58)
+(fail) loader and store > a new revision loads the changed file [0.90ms]
+(pass) loader and store > a file without a default export is rejected [0.46ms]
+88 |     const seen: number[] = []
+89 |     store.subscribe((next) => seen.push(next.server.port))
+90 |     expect(store.current().server.port).toBe(5001)
+91 | 
+92 |     await write('export default { server: { port: 5002 } }')
+93 |     expect(await store.reload()).toBe(true)
+                                      ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/home/runner/work/aerial/aerial/test/config.test.ts:93:34)
+
+::error file=test/config.test.ts,line=93,col=34,title=error: expect(received).toBe(expected)::Expected: true%0AReceived: false%0A%0A      at <anonymous> (/home/runner/work/aerial/aerial/test/config.test.ts:93:34)
+(fail) loader and store > the store reloads, notifies and keeps the last valid configuration [3.38ms]
+
+::endgroup::
+
+::group::test/smoke.test.ts:
+(pass) foundation > health route answers json [0.80ms]
+(pass) foundation > config route returns the active configuration [0.14ms]
+(pass) foundation > home page is server rendered [1.86ms]
+(pass) foundation > security headers are present [0.46ms]
+(pass) foundation > static files are served [0.40ms]
+(pass) foundation > path traversal and hidden files are not served [0.32ms]
+(pass) foundation > unknown pages answer 404 [0.16ms]
+(pass) foundation > package version matches the app version [0.18ms]
+
+::endgroup::
+
+ 18 pass
+ 2 fail
+ 42 expect() calls
+Ran 20 tests across 3 files. [25.00ms]
+error: script "test" exited with code 1
