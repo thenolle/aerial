@@ -24,9 +24,13 @@ Open `/stage?debug=1` in a browser, or use it as the URL in OBS, to show an over
 - the GPU adapter and the multisampling level
 - the canvas size, background mode and target frame rate
 - the measured frame rate, with average and worst frame times
+- the GPU time of the render pass, where the GPU can measure it
+- a graph of recent frame times, with the frame budget marked
 - whether the context is secure, WebGPU is present and a camera API exists
 
 Add `&probe=camera` to also open the camera once and report the stream size or the error name. A normal browser asks for permission; a browser source may not be able to.
+
+Add `&preview=1` to see a checkerboard behind the transparent canvas. Other parameters are listed in [rendering.md](rendering.md).
 
 ## Troubleshooting
 

@@ -1,13 +1,22 @@
 import type { AerialConfig } from '../config/schema.ts'
+import { defaultLook } from '../engine/look.ts'
 import { createRenderer } from '../engine/renderer.ts'
 import { clearColorOf } from './color.ts'
-import { createDemo } from './demo.ts'
+import { drawGraph } from './graph.ts'
 import { probeEnvironment } from './probe.ts'
+import { createStageScene } from './scene.ts'
 import { createStats } from './stats.ts'
 
 const params = new URLSearchParams(location.search)
 const debug = params.get('debug') === '1'
 const probeCamera = params.get('probe') === 'camera'
+
+function param(name: string, fallback: number, min: number, max: number): number {
+  const raw = params.get(name)
+  if (raw === null) return fallback
+  const value = Number(raw)
+  return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback
+}
 
 function element<T extends HTMLElement>(id: string): T {
   const found = document.getElementById(id)
@@ -30,7 +39,7 @@ async function fetchConfig(): Promise<AerialConfig> {
 
 async function boot(): Promise<void> {
   const canvas = element<HTMLCanvasElement>('stage')
-  const overlay = element<HTMLPreElement>('overlay')
+  if (params.get('preview') === '1') document.body.classList.add('preview')
 
   let config = await fetchConfig()
   const renderer = await createRenderer({
@@ -44,7 +53,11 @@ async function boot(): Promise<void> {
     }
   })
 
-  const scene = createDemo(renderer)
+  const scene = createStageScene(renderer, {
+    look: { ...defaultLook, ditherStrength: param('dither', 0, 0, 1) },
+    screen: Math.round(param('screen', 1, 0, 2)),
+    twitch: param('twitch', 0.35, 0, 1)
+  })
   const stats = createStats()
   const probe = debug ? await probeEnvironment(probeCamera) : []
 
@@ -79,9 +92,12 @@ async function boot(): Promise<void> {
   setInterval(() => void refresh(), 2000)
 
   if (debug) {
-    overlay.style.display = 'block'
+    element<HTMLDivElement>('debug').style.display = 'block'
+    const overlay = element<HTMLPreElement>('overlay')
+    const graph = element<HTMLCanvasElement>('graph')
     const draw = (): void => {
       const read = stats.read()
+      const gpu = renderer.gpuMs === undefined ? 'not supported' : `${renderer.gpuMs.toFixed(2)} ms`
       overlay.textContent = [
         'aerial stage',
         `gpu             ${renderer.info.summary}`,
@@ -91,8 +107,10 @@ async function boot(): Promise<void> {
         `target          ${config.output.fps} fps`,
         `frame rate      ${read.fps.toFixed(1)} fps`,
         `frame time      ${read.average.toFixed(2)} ms average, ${read.worst.toFixed(2)} ms worst`,
+        `gpu time        ${gpu}`,
         ...probe
       ].join('\n')
+      drawGraph(graph, stats.recent(), interval)
     }
     draw()
     setInterval(draw, 250)

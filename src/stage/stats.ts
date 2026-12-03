@@ -9,6 +9,8 @@ export interface FrameStats {
 export interface Stats {
   push(frameMs: number): void
   read(): FrameStats
+  /** The retained samples, oldest first. */
+  recent(): readonly number[]
 }
 
 export function createStats(size = 120): Stats {
@@ -32,6 +34,12 @@ export function createStats(size = 120): Stats {
       }
       const average = sum / count
       return { fps: average > 0 ? 1000 / average : 0, average, worst }
+    },
+    recent() {
+      const out: number[] = []
+      const start = count < size ? 0 : cursor
+      for (let i = 0; i < count; i += 1) out.push(at(samples, (start + i) % size))
+      return out
     }
   }
 }

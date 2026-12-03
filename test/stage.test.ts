@@ -8,10 +8,11 @@ import { clearColorOf } from '../src/stage/color.ts'
 import { createStats } from '../src/stage/stats.ts'
 
 describe('stage page', () => {
-  test('the document has a canvas, a transparent body and the stage script', () => {
+  test('the document has a canvas, a transparent body, a debug panel and the stage script', () => {
     const html = stageDocument()
     expect(html).toContain('<canvas id="stage">')
     expect(html).toContain('background: transparent')
+    expect(html).toContain('id="graph"')
     expect(html).toContain('src="/assets/stage.js"')
   })
 
@@ -34,8 +35,7 @@ describe('clear colors', () => {
 
   test('hex colors are parsed with and without alpha', () => {
     expect(clearColorOf({ kind: 'color', color: '#ff8000' })).toEqual([1, 128 / 255, 0, 1])
-    const withAlpha = clearColorOf({ kind: 'color', color: '#00000080' })
-    expect(withAlpha[3]).toBeCloseTo(128 / 255, 6)
+    expect(clearColorOf({ kind: 'color', color: '#00000080' })[3]).toBeCloseTo(128 / 255, 6)
   })
 })
 
@@ -51,9 +51,10 @@ describe('frame statistics', () => {
     expect(read.fps).toBeCloseTo(1000 / 15, 6)
   })
 
-  test('old samples fall out of the window', () => {
+  test('old samples fall out of the window and recent is oldest first', () => {
     const stats = createStats(2)
     for (const value of [100, 10, 20]) stats.push(value)
     expect(stats.read().worst).toBe(20)
+    expect(stats.recent()).toEqual([10, 20])
   })
 })
