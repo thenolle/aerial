@@ -5,86 +5,133 @@ bun test v1.4.5 (a7733435c)
 
 ::group::test/uniforms.test.ts:
 (pass) uniform layout > sizes are multiples of 16 bytes [0.02ms]
-(pass) uniform layout > the WGSL structs match the packed sizes [0.32ms]
-(pass) uniform layout > frame values land at their offsets [0.62ms]
-(pass) uniform layout > object values land at their offsets [0.43ms]
+(pass) uniform layout > the WGSL structs match the packed sizes [0.21ms]
+(pass) uniform layout > frame values land at their offsets [0.38ms]
+(pass) uniform layout > object values land at their offsets [0.28ms]
 
 ::endgroup::
 
 ::group::test/env.test.ts:
-(pass) configuration > .env.example lists every variable the code reads [3.23ms]
-(pass) configuration > secrets and generated files stay out of the repository [0.35ms]
+(pass) configuration > .env.example lists every variable the code reads [2.50ms]
+(pass) configuration > secrets and generated files stay out of the repository [0.19ms]
 
 ::endgroup::
 
 ::group::test/stage.test.ts:
-(pass) stage page > the document has a canvas, a transparent body and the stage script [0.03ms]
-(pass) stage page > the stage script bundles for the browser [5.44ms]
-(pass) clear colors > transparent clears to nothing [0.08ms]
-(pass) clear colors > hex colors are parsed with and without alpha [0.06ms]
-(pass) frame statistics > average, worst and rate follow the samples [0.18ms]
-(pass) frame statistics > old samples fall out of the window [0.04ms]
+(pass) stage page > the document has a canvas, a transparent body, a debug panel and the stage script [0.03ms]
+(pass) stage page > the stage script bundles for the browser [4.62ms]
+(pass) clear colors > transparent clears to nothing [0.07ms]
+(pass) clear colors > hex colors are parsed with and without alpha [0.07ms]
+(pass) frame statistics > average, worst and rate follow the samples [0.11ms]
+(pass) frame statistics > old samples fall out of the window and recent is oldest first [0.05ms]
 
 ::endgroup::
 
 ::group::test/config.test.ts:
-(pass) schema > an empty configuration resolves to the defaults [0.26ms]
-(pass) schema > partial settings are merged with the defaults [0.05ms]
-(pass) schema > every problem is reported at once [0.15ms]
+(pass) schema > an empty configuration resolves to the defaults [0.22ms]
+(pass) schema > partial settings are merged with the defaults [0.04ms]
+(pass) schema > every problem is reported at once [0.14ms]
 (pass) schema > colors are validated and normalised [0.09ms]
 (pass) schema > a non-object configuration is rejected [0.03ms]
-(pass) loader and store > a missing file falls back to the defaults [0.88ms]
-(pass) loader and store > the repository configuration is valid [19.25ms]
-(pass) loader and store > every load reads the current file [44.21ms]
-(pass) loader and store > a file without a default export is rejected [23.10ms]
-(pass) loader and store > a file that cannot be parsed is reported [11.76ms]
-(pass) loader and store > the store reloads, notifies and keeps the last valid configuration [82.24ms]
+(pass) loader and store > a missing file falls back to the defaults [0.57ms]
+(pass) loader and store > the repository configuration is valid [15.30ms]
+(pass) loader and store > every load reads the current file [30.15ms]
+(pass) loader and store > a file without a default export is rejected [18.60ms]
+(pass) loader and store > a file that cannot be parsed is reported [7.35ms]
+(pass) loader and store > the store reloads, notifies and keeps the last valid configuration [67.72ms]
 
 ::endgroup::
 
 ::group::test/smoke.test.ts:
-(pass) foundation > health route answers json [1.00ms]
-(pass) foundation > config route returns the active configuration [0.16ms]
-(pass) foundation > home page is server rendered with gambrel components [5.08ms]
-(pass) foundation > the stage page is a bare document [0.23ms]
-(pass) foundation > security headers are present [0.97ms]
-(pass) foundation > stylesheets are served [0.64ms]
-(pass) foundation > path traversal and hidden files are not served [2.14ms]
-(pass) foundation > unknown pages answer 404 [0.27ms]
-(pass) foundation > package version matches the app version [0.21ms]
+(pass) foundation > health route answers json [0.95ms]
+(pass) foundation > config route returns the active configuration [0.13ms]
+(pass) foundation > home page is server rendered with gambrel components [3.30ms]
+(pass) foundation > the stage page is a bare document [0.15ms]
+(pass) foundation > security headers are present [0.82ms]
+(pass) foundation > stylesheets are served [1.51ms]
+(pass) foundation > path traversal and hidden files are not served [0.94ms]
+(pass) foundation > unknown pages answer 404 [0.13ms]
+(pass) foundation > package version matches the app version [0.14ms]
+
+::endgroup::
+
+::group::test/tv-head.test.ts:
+(pass) tv head > it has exactly one screen and finite transforms after an update [7.39ms]
+(pass) tv head > the pose moves the head parts [3.59ms]
+(pass) tv head > the screen mode follows the pose [3.04ms]
+31 |     const calm = createTvHead(factory)
+32 |     const agitated = createTvHead(factory)
+33 |     calm.update({ ...pose, twitch: 0 })
+34 |     agitated.update({ ...pose, twitch: 1 })
+35 |     const tip = (head: ReturnType<typeof createTvHead>): number => at(head.items[head.items.length - 1]?.model ?? new Float32Array(16), 12)
+36 |     expect(Math.abs(tip(calm) - tip(agitated))).toBeGreaterThan(1e-4)
+                                                     ^
+error: expect(received).toBeGreaterThan(expected)
+
+Expected: > 0.0001
+Received: 0
+
+      at <anonymous> (/home/runner/work/aerial/aerial/test/tv-head.test.ts:36:49)
+
+::error file=test/tv-head.test.ts,line=36,col=49,title=error: expect(received).toBeGreaterThan(expected)::Expected: > 0.0001%0AReceived: 0%0A%0A      at <anonymous> (/home/runner/work/aerial/aerial/test/tv-head.test.ts:36:49)
+(fail) tv head > twitching moves the antenna tips [5.56ms]
 
 ::endgroup::
 
 ::group::test/mesh.test.ts:
-(pass) sphere mesh > indices form whole triangles inside the vertex range [0.64ms]
-(pass) sphere mesh > normals and outline normals have unit length [0.62ms]
-(pass) sphere mesh > triangles wind counter-clockwise seen from outside [1.50ms]
-(pass) sphere mesh > vertices at the same position share one outline normal [0.99ms]
-(pass) box mesh > indices form whole triangles inside the vertex range
+(pass) sphere mesh > indices form whole triangles inside the vertex range [0.39ms]
+(pass) sphere mesh > normals and outline normals have unit length [0.32ms]
+(pass) sphere mesh > uv coordinates stay inside 0 to 1 [0.32ms]
+(pass) sphere mesh > triangles wind counter-clockwise seen from outside [1.07ms]
+(pass) sphere mesh > vertices at the same position share one outline normal [0.61ms]
+(pass) box mesh > indices form whole triangles inside the vertex range [0.01ms]
 (pass) box mesh > normals and outline normals have unit length [0.02ms]
+(pass) box mesh > uv coordinates stay inside 0 to 1 [0.02ms]
 (pass) box mesh > triangles wind counter-clockwise seen from outside [0.03ms]
-(pass) box mesh > vertices at the same position share one outline normal [0.06ms]
-(pass) cylinder mesh > indices form whole triangles inside the vertex range [0.09ms]
-(pass) cylinder mesh > normals and outline normals have unit length [0.17ms]
-(pass) cylinder mesh > triangles wind counter-clockwise seen from outside [0.16ms]
-(pass) cylinder mesh > vertices at the same position share one outline normal [0.24ms]
-(pass) primitive arguments > degenerate shapes are rejected [0.08ms]
-(pass) primitive arguments > a box has 24 vertices and 12 triangles [0.14ms]
+(pass) box mesh > vertices at the same position share one outline normal [0.04ms]
+(pass) cylinder mesh > indices form whole triangles inside the vertex range [0.05ms]
+(pass) cylinder mesh > normals and outline normals have unit length [0.07ms]
+(pass) cylinder mesh > uv coordinates stay inside 0 to 1 [0.07ms]
+(pass) cylinder mesh > triangles wind counter-clockwise seen from outside [0.07ms]
+(pass) cylinder mesh > vertices at the same position share one outline normal [0.10ms]
+(pass) rounded box mesh > indices form whole triangles inside the vertex range [0.40ms]
+(pass) rounded box mesh > normals and outline normals have unit length [0.40ms]
+(pass) rounded box mesh > uv coordinates stay inside 0 to 1 [0.32ms]
+(pass) rounded box mesh > triangles wind counter-clockwise seen from outside [0.68ms]
+(pass) rounded box mesh > vertices at the same position share one outline normal [0.59ms]
+(pass) screen patch mesh > indices form whole triangles inside the vertex range [0.26ms]
+(pass) screen patch mesh > normals and outline normals have unit length [0.16ms]
+(pass) screen patch mesh > uv coordinates stay inside 0 to 1 [0.18ms]
+(pass) screen patch mesh > triangles wind counter-clockwise seen from outside [0.59ms]
+(pass) screen patch mesh > vertices at the same position share one outline normal [0.46ms]
+(pass) tube mesh > indices form whole triangles inside the vertex range [0.03ms]
+(pass) tube mesh > normals and outline normals have unit length [0.03ms]
+(pass) tube mesh > uv coordinates stay inside 0 to 1 [0.02ms]
+(pass) tube mesh > triangles wind counter-clockwise seen from outside [0.06ms]
+(pass) tube mesh > vertices at the same position share one outline normal [0.05ms]
+(pass) primitive shapes > a box has 24 vertices and 12 triangles [0.09ms]
+(pass) primitive shapes > a rounded box stays inside its extents and reaches them [1.34ms]
+(pass) primitive shapes > a screen patch bulges toward +Z and stays inside its rectangle [0.44ms]
+(pass) primitive shapes > degenerate shapes are rejected [0.17ms]
 
 ::endgroup::
 
 ::group::test/math.test.ts:
-(pass) matrices > multiplying by the identity changes nothing [0.12ms]
-(pass) matrices > compose applies scale then translation [0.09ms]
-(pass) matrices > a quarter turn of yaw sends +X to -Z [0.06ms]
-(pass) matrices > translations add up when multiplied [0.06ms]
-(pass) matrices > perspective maps the near plane to depth 0 and the far plane to depth 1 [0.09ms]
-(pass) matrices > lookAt moves the eye to the origin and the target onto -Z [0.19ms]
-(pass) matrices > the normal matrix keeps normals perpendicular under non-uniform scale [0.10ms]
+(pass) matrices > multiplying by the identity changes nothing [0.06ms]
+(pass) matrices > compose applies scale then translation [0.08ms]
+(pass) matrices > a quarter turn of yaw sends +X to -Z [0.04ms]
+(pass) matrices > translations add up when multiplied [0.03ms]
+(pass) matrices > perspective maps the near plane to depth 0 and the far plane to depth 1 [0.05ms]
+(pass) matrices > lookAt moves the eye to the origin and the target onto -Z [0.12ms]
+(pass) matrices > the normal matrix keeps normals perpendicular under non-uniform scale [0.08ms]
 
 ::endgroup::
 
- 53 pass
- 0 fail
- 4166 expect() calls
-Ran 53 tests across 7 files. [245.00ms]
+1 tests failed:
+(fail) tv head > twitching moves the antenna tips [5.56ms]
+
+ 76 pass
+ 1 fail
+ 19801 expect() calls
+Ran 77 tests across 8 files. [219.00ms]
+error: script "test" exited with code 1
