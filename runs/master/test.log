@@ -3,40 +3,88 @@ $ bun scripts/generate.ts
 Generated 1 routes (0 files updated)
 bun test v1.4.5 (a7733435c)
 
+::group::test/uniforms.test.ts:
+(pass) uniform layout > sizes are multiples of 16 bytes [0.02ms]
+(pass) uniform layout > the WGSL structs match the packed sizes [0.32ms]
+(pass) uniform layout > frame values land at their offsets [0.62ms]
+(pass) uniform layout > object values land at their offsets [0.43ms]
+
+::endgroup::
+
 ::group::test/env.test.ts:
-(pass) configuration > .env.example lists every variable the code reads [2.03ms]
+(pass) configuration > .env.example lists every variable the code reads [3.23ms]
 (pass) configuration > secrets and generated files stay out of the repository [0.35ms]
 
 ::endgroup::
 
+::group::test/stage.test.ts:
+(pass) stage page > the document has a canvas, a transparent body and the stage script [0.03ms]
+(pass) stage page > the stage script bundles for the browser [5.44ms]
+(pass) clear colors > transparent clears to nothing [0.08ms]
+(pass) clear colors > hex colors are parsed with and without alpha [0.06ms]
+(pass) frame statistics > average, worst and rate follow the samples [0.18ms]
+(pass) frame statistics > old samples fall out of the window [0.04ms]
+
+::endgroup::
+
 ::group::test/config.test.ts:
-(pass) schema > an empty configuration resolves to the defaults [0.28ms]
+(pass) schema > an empty configuration resolves to the defaults [0.26ms]
 (pass) schema > partial settings are merged with the defaults [0.05ms]
-(pass) schema > every problem is reported at once [0.14ms]
-(pass) schema > colors are validated and normalised [0.10ms]
+(pass) schema > every problem is reported at once [0.15ms]
+(pass) schema > colors are validated and normalised [0.09ms]
 (pass) schema > a non-object configuration is rejected [0.03ms]
-(pass) loader and store > a missing file falls back to the defaults [1.20ms]
-(pass) loader and store > the repository configuration is valid [19.37ms]
-(pass) loader and store > every load reads the current file [41.44ms]
-(pass) loader and store > a file without a default export is rejected [18.78ms]
-(pass) loader and store > a file that cannot be parsed is reported [9.94ms]
-(pass) loader and store > the store reloads, notifies and keeps the last valid configuration [80.46ms]
+(pass) loader and store > a missing file falls back to the defaults [0.88ms]
+(pass) loader and store > the repository configuration is valid [19.25ms]
+(pass) loader and store > every load reads the current file [44.21ms]
+(pass) loader and store > a file without a default export is rejected [23.10ms]
+(pass) loader and store > a file that cannot be parsed is reported [11.76ms]
+(pass) loader and store > the store reloads, notifies and keeps the last valid configuration [82.24ms]
 
 ::endgroup::
 
 ::group::test/smoke.test.ts:
-(pass) foundation > health route answers json [0.92ms]
-(pass) foundation > config route returns the active configuration [0.18ms]
-(pass) foundation > home page is server rendered with gambrel components [4.03ms]
-(pass) foundation > security headers are present [0.91ms]
-(pass) foundation > stylesheets are served [0.85ms]
-(pass) foundation > path traversal and hidden files are not served [0.45ms]
-(pass) foundation > unknown pages answer 404 [0.18ms]
-(pass) foundation > package version matches the app version [0.23ms]
+(pass) foundation > health route answers json [1.00ms]
+(pass) foundation > config route returns the active configuration [0.16ms]
+(pass) foundation > home page is server rendered with gambrel components [5.08ms]
+(pass) foundation > the stage page is a bare document [0.23ms]
+(pass) foundation > security headers are present [0.97ms]
+(pass) foundation > stylesheets are served [0.64ms]
+(pass) foundation > path traversal and hidden files are not served [2.14ms]
+(pass) foundation > unknown pages answer 404 [0.27ms]
+(pass) foundation > package version matches the app version [0.21ms]
 
 ::endgroup::
 
- 21 pass
+::group::test/mesh.test.ts:
+(pass) sphere mesh > indices form whole triangles inside the vertex range [0.64ms]
+(pass) sphere mesh > normals and outline normals have unit length [0.62ms]
+(pass) sphere mesh > triangles wind counter-clockwise seen from outside [1.50ms]
+(pass) sphere mesh > vertices at the same position share one outline normal [0.99ms]
+(pass) box mesh > indices form whole triangles inside the vertex range
+(pass) box mesh > normals and outline normals have unit length [0.02ms]
+(pass) box mesh > triangles wind counter-clockwise seen from outside [0.03ms]
+(pass) box mesh > vertices at the same position share one outline normal [0.06ms]
+(pass) cylinder mesh > indices form whole triangles inside the vertex range [0.09ms]
+(pass) cylinder mesh > normals and outline normals have unit length [0.17ms]
+(pass) cylinder mesh > triangles wind counter-clockwise seen from outside [0.16ms]
+(pass) cylinder mesh > vertices at the same position share one outline normal [0.24ms]
+(pass) primitive arguments > degenerate shapes are rejected [0.08ms]
+(pass) primitive arguments > a box has 24 vertices and 12 triangles [0.14ms]
+
+::endgroup::
+
+::group::test/math.test.ts:
+(pass) matrices > multiplying by the identity changes nothing [0.12ms]
+(pass) matrices > compose applies scale then translation [0.09ms]
+(pass) matrices > a quarter turn of yaw sends +X to -Z [0.06ms]
+(pass) matrices > translations add up when multiplied [0.06ms]
+(pass) matrices > perspective maps the near plane to depth 0 and the far plane to depth 1 [0.09ms]
+(pass) matrices > lookAt moves the eye to the origin and the target onto -Z [0.19ms]
+(pass) matrices > the normal matrix keeps normals perpendicular under non-uniform scale [0.10ms]
+
+::endgroup::
+
+ 53 pass
  0 fail
- 56 expect() calls
-Ran 21 tests across 3 files. [210.00ms]
+ 4166 expect() calls
+Ran 53 tests across 7 files. [245.00ms]
