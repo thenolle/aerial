@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { cross, dot, type Vec3 } from '../src/engine/math.ts'
-import { box, cylinder, roundedBox, screenPatch, sphere, tube, vertexFloats, type MeshData } from '../src/engine/mesh.ts'
+import { box, cylinder, loft, roundedBox, screenPatch, smoothPath, sphere, tube, vertexFloats, type MeshData } from '../src/engine/mesh.ts'
 import { at } from '../src/shared/at.ts'
 
 const meshes: readonly (readonly [string, MeshData])[] = [
@@ -22,6 +22,15 @@ const meshes: readonly (readonly [string, MeshData])[] = [
       8,
       0.8
     )
+  ],
+  ['loft', loft([
+    { z: -0.5, width: 0.9, height: 0.6, radius: 0.15 },
+    { z: 0, width: 1.6, height: 1.2, radius: 0.25 },
+    { z: 0.5, width: 2, height: 1.4, radius: 0.25 }
+  ], 48)],
+  [
+    'smoothed tube',
+    tube(smoothPath([[0, 0, 0], [0.1, 0.3, 0], [0, 0.52, 0], [0.2, 0.82, 0]], 2), 0.022, 8, 0.8)
   ]
 ]
 
@@ -124,5 +133,38 @@ describe('primitive shapes', () => {
     expect(() => roundedBox(1, 1, 1, 0)).toThrow(RangeError)
     expect(() => screenPatch(1, 1, 0.9, 0.1)).toThrow(RangeError)
     expect(() => tube([[0, 0, 0]], 0.1)).toThrow(RangeError)
+  })
+})
+
+describe('loft and smoothing', () => {
+  test('a loft spans its rings and caps both ends', () => {
+    const mesh = loft([
+      { z: -0.5, width: 0.9, height: 0.6, radius: 0.15 },
+      { z: 0.5, width: 2, height: 1.4, radius: 0.25 }
+    ], 48)
+    let minZ = Infinity
+    let maxZ = -Infinity
+    for (let i = 0; i < mesh.vertices.length / vertexFloats; i += 1) {
+      const z = read(mesh, i, 0)[2]
+      minZ = Math.min(minZ, z)
+      maxZ = Math.max(maxZ, z)
+    }
+    expect(minZ).toBeCloseTo(-0.5, 6)
+    expect(maxZ).toBeCloseTo(0.5, 6)
+  })
+
+  test('a loft rejects rings that are out of order or too rounded', () => {
+    expect(() => loft([{ z: 0, width: 1, height: 1, radius: 0.2 }])).toThrow(RangeError)
+    expect(() => loft([{ z: 1, width: 1, height: 1, radius: 0.2 }, { z: 0, width: 1, height: 1, radius: 0.2 }])).toThrow(RangeError)
+    expect(() => loft([{ z: 0, width: 1, height: 1, radius: 0.9 }, { z: 1, width: 1, height: 1, radius: 0.2 }])).toThrow(RangeError)
+  })
+
+  test('smoothing keeps the end points and adds points', () => {
+    const path: [number, number, number][] = [[0, 0, 0], [1, 1, 0], [0, 2, 0]]
+    const smooth = smoothPath(path, 2)
+    expect(smooth.length).toBeGreaterThan(path.length)
+    expect(smooth[0]).toEqual([0, 0, 0])
+    expect(smooth[smooth.length - 1]).toEqual([0, 2, 0])
+    for (const point of smooth) expect(point[0]).toBeLessThanOrEqual(1)
   })
 })

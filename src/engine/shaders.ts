@@ -1,3 +1,30 @@
+const glyphRows: readonly (readonly string[])[] = [
+  ['10001', '11001', '10101', '10101', '10011', '10001', '10001'],
+  ['01110', '10001', '10001', '10001', '10001', '10001', '01110'],
+  ['01111', '10000', '10000', '01110', '00001', '00001', '11110'],
+  ['01110', '00100', '00100', '00100', '00100', '00100', '01110'],
+  ['01110', '10001', '10000', '10111', '10001', '10001', '01111'],
+  ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
+  ['10000', '10000', '10000', '10000', '10000', '10000', '11111'],
+  ['00000', '00000', '00000', '00000', '00000', '00000', '00000']
+]
+
+function encodeGlyph(rows: readonly string[]): string {
+  let low = 0
+  let high = 0
+  rows.forEach((row, r) => {
+    for (let c = 0; c < 5; c += 1) {
+      if (row[c] !== '1') continue
+      const bit = r * 5 + c
+      if (bit < 32) low |= 1 << bit
+      else high |= 1 << (bit - 32)
+    }
+  })
+  return `vec2u(${low >>> 0}u, ${high >>> 0}u)`
+}
+
+const glyphsWgsl = glyphRows.map(encodeGlyph).join(', ')
+
 export const commonWgsl = /* wgsl */ `
 struct FrameData {
   viewProjection: mat4x4f,
@@ -104,12 +131,15 @@ fn fs(fin: FragmentIn) -> @location(0) vec4f {
 export const screenWgsl = /* wgsl */ `${commonWgsl}
 struct ScreenIn {
   @location(0) position: vec3f,
+  @location(1) normal: vec3f,
   @location(3) uv: vec2f,
 }
 
 struct ScreenOut {
   @builtin(position) clip: vec4f,
   @location(0) uv: vec2f,
+  @location(1) worldNormal: vec3f,
+  @location(2) worldPosition: vec3f,
 }
 
 var<private> bars: array<vec3f, 7> = array<vec3f, 7>(
@@ -122,58 +152,114 @@ var<private> bars: array<vec3f, 7> = array<vec3f, 7>(
   vec3f(0.12, 0.12, 0.80)
 );
 
+var<private> glyphs: array<vec2u, 8> = array<vec2u, 8>(${glyphsWgsl});
+var<private> message: array<u32, 9> = array<u32, 9>(0u, 1u, 7u, 2u, 3u, 4u, 0u, 5u, 6u);
+
 fn hash21(p: vec2f) -> f32 {
   var q = fract(p * vec2f(123.34, 456.21));
   q = q + dot(q, q + 45.32);
   return fract(q.x * q.y);
 }
 
+fn signalText(uv: vec2f) -> f32 {
+  let local = (uv - vec2f(0.25, 0.455)) / vec2f(0.5, 0.09);
+  if (local.x < 0.0 || local.x >= 1.0 || local.y < 0.0 || local.y >= 1.0) {
+    return 0.0;
+  }
+  let gx = local.x * 54.0;
+  let col = u32(gx) % 6u;
+  if (col > 4u) {
+    return 0.0;
+  }
+  let glyph = glyphs[message[u32(gx / 6.0)]];
+  let bit = u32(local.y * 7.0) * 5u + col;
+  var word = glyph.x;
+  var shift = bit;
+  if (bit >= 32u) {
+    word = glyph.y;
+    shift = bit - 32u;
+  }
+  return f32((word >> shift) & 1u);
+}
+
 fn testCard(uv: vec2f) -> vec3f {
-  let index = min(u32(uv.x * 7.0), 6u);
+  let index = min(u32(clamp(uv.x, 0.0, 0.999) * 7.0), 6u);
+  var color = vec3f(uv.x * 0.9);
   if (uv.y < 0.72) {
-    return bars[index];
+    color = bars[index];
+  } else if (uv.y < 0.8) {
+    color = bars[6u - index] * 0.35;
   }
-  if (uv.y < 0.8) {
-    return bars[6u - index] * 0.35;
+  if (abs(uv.x - 0.5) < 0.29 && abs(uv.y - 0.5) < 0.075) {
+    color = vec3f(0.02);
   }
-  return vec3f(uv.x * 0.9);
+  return mix(color, vec3f(0.95), signalText(uv));
+}
+
+fn content(uv: vec2f, t: f32, mode: i32) -> vec3f {
+  let centered = uv * 2.0 - 1.0;
+  var color = vec3f(0.03, 0.08, 0.085) + vec3f(0.02, 0.12, 0.12) * (1.0 - dot(centered, centered) * 0.5);
+  if (mode == 1) {
+    color = testCard(uv);
+  }
+  if (mode == 2) {
+    color = vec3f(hash21(floor(uv * vec2f(360.0, 270.0)) + floor(t * 30.0)) * 0.8);
+  }
+  return color;
 }
 
 @vertex
 fn vs(vin: ScreenIn) -> ScreenOut {
   var vout: ScreenOut;
-  vout.clip = frameData.viewProjection * (meshData.model * vec4f(vin.position, 1.0));
+  let world = meshData.model * vec4f(vin.position, 1.0);
+  vout.clip = frameData.viewProjection * world;
   vout.uv = vin.uv;
+  vout.worldNormal = normalTransform() * vin.normal;
+  vout.worldPosition = world.xyz;
   return vout;
 }
 
 @fragment
 fn fs(fin: ScreenOut) -> @location(0) vec4f {
   let t = frameData.cameraPosition.w;
-  let uv = fin.uv;
-  let centered = uv * 2.0 - 1.0;
   let mode = i32(meshData.params.w + 0.5);
+  let centered = fin.uv * 2.0 - 1.0;
+  let warped = (centered * (1.0 + 0.05 * dot(centered, centered))) * 0.5 + 0.5;
+  let aberration = 0.0016 * (0.4 + dot(centered, centered));
+  let color = vec3f(
+    content(warped + vec2f(aberration, 0.0), t, mode).r,
+    content(warped, t, mode).g,
+    content(warped - vec2f(aberration, 0.0), t, mode).b
+  );
 
-  var color = vec3f(0.035, 0.085, 0.09) + vec3f(0.02, 0.12, 0.12) * (1.0 - dot(centered, centered) * 0.5);
-  if (mode == 1) {
-    color = testCard(uv);
-    if (abs(uv.x - 0.5) < 0.25 && abs(uv.y - 0.5) < 0.07) {
-      color = vec3f(0.02);
-    }
+  let luma = dot(color, vec3f(0.299, 0.587, 0.114));
+  let triad = u32(fin.clip.x) % 3u;
+  var mask = vec3f(0.84);
+  if (triad == 0u) {
+    mask.x = 1.16;
+  } else if (triad == 1u) {
+    mask.y = 1.16;
+  } else {
+    mask.z = 1.16;
   }
-  if (mode == 2) {
-    let grain = hash21(floor(uv * vec2f(360.0, 270.0)) + floor(t * 30.0));
-    color = vec3f(grain) * 0.8;
-  }
-
-  let lines = 0.84 + 0.16 * sin(uv.y * 270.0 * 6.2831853);
-  let phase = fract(uv.y * 0.7 - t * 0.09);
-  let rollBand = smoothstep(0.0, 0.1, phase) - smoothstep(0.1, 0.2, phase);
-  let vignette = 1.0 - 0.5 * pow(max(abs(centered.x), abs(centered.y)), 4.0);
+  let gap = mix(0.38, 0.08, clamp(luma * 1.6, 0.0, 1.0));
+  let lines = 1.0 - gap * (0.5 - 0.5 * cos(warped.y * 270.0 * 6.2831853));
+  let edge = max(abs(centered.x), abs(centered.y));
+  let vignette = 1.0 - 0.55 * pow(edge, 4.0);
   let flicker = 1.0 + 0.012 * sin(t * 90.0);
-  let glare = 0.1 * smoothstep(0.55, 0.0, length(uv - vec2f(0.24, 0.2)));
+  let phase = fract(warped.y * 0.7 - t * 0.09);
+  let rollBand = smoothstep(0.0, 0.1, phase) - smoothstep(0.1, 0.2, phase);
 
-  let lit = color * lines * vignette * flicker + vec3f(0.04, 0.12, 0.12) * rollBand + vec3f(0.8, 1.0, 1.0) * glare;
+  var lit = color * mask * lines * vignette * flicker;
+  lit = lit + color * color * 0.35;
+  lit = lit + vec3f(0.03, 0.1, 0.1) * rollBand;
+
+  let n = normalize(fin.worldNormal);
+  let v = normalize(frameData.cameraPosition.xyz - fin.worldPosition);
+  let fresnel = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.0);
+  let glare = 0.1 * smoothstep(0.55, 0.0, length(fin.uv - vec2f(0.24, 0.2)));
+  let streak = 0.05 * smoothstep(0.03, 0.0, abs(fin.uv.x + fin.uv.y * 0.6 - 0.55));
+  lit = lit + vec3f(0.55, 0.95, 0.95) * (fresnel * 0.25 + glare + streak);
   return vec4f(clamp(lit, vec3f(0.0), vec3f(1.0)), 1.0);
 }
 `

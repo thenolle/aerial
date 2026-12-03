@@ -351,3 +351,87 @@ export function tube(path: readonly Vec3[], radius: number, sides = 8, endScale 
   }
   return finish(target)
 }
+
+export interface LoftRing {
+  readonly z: number
+  readonly width: number
+  readonly height: number
+  readonly radius: number
+}
+
+function cap(target: Builder, ring: readonly Vec3[], direction: 1 | -1): void {
+  const z = item(ring, 0)[2]
+  const center = vertex(target, [0, 0, z], [0, 0, direction], 0.5, 0.5)
+  const ids = ring.map((p) => vertex(target, p, [0, 0, direction], 0.5, 0.5))
+  ids.forEach((id, i) => {
+    const next = item(ids, (i + 1) % ids.length)
+    if (direction === 1) triangle(target, center, id, next)
+    else triangle(target, center, next, id)
+  })
+}
+
+/** Lofts rounded-rectangle rings along +Z. Rings must be ordered by increasing z. */
+export function loft(rings: readonly LoftRing[], points = 96, front = true, back = true): MeshData {
+  if (rings.length < 2 || points < 8) throw new RangeError('A loft needs at least 2 rings and 8 points per ring')
+  const target = builder()
+  const grid = rings.map((ring, index) => {
+    const hw = ring.width / 2
+    const hh = ring.height / 2
+    if (ring.radius <= 0 || ring.radius > Math.min(hw, hh)) throw new RangeError(`Ring ${index} has a corner radius that does not fit`)
+    if (index > 0 && ring.z <= item(rings, index - 1).z) throw new RangeError('Loft rings must have increasing z')
+    const total = perimeter(hw, hh, ring.radius)
+    return Array.from({ length: points }, (_, i): Vec3 => {
+      const [x, y] = roundedRectPoint((i / points) * total, hw, hh, ring.radius)
+      return [x, y, ring.z]
+    })
+  })
+  const last = grid.length - 1
+
+  grid.forEach((row, r) => {
+    const above = item(grid, Math.min(r + 1, last))
+    const below = item(grid, Math.max(r - 1, 0))
+    row.forEach((p, i) => {
+      const next = item(row, (i + 1) % points)
+      const previous = item(row, (i - 1 + points) % points)
+      const up = item(above, i)
+      const down = item(below, i)
+      const around: Vec3 = [next[0] - previous[0], next[1] - previous[1], next[2] - previous[2]]
+      const along: Vec3 = [up[0] - down[0], up[1] - down[1], up[2] - down[2]]
+      vertex(target, p, normalize(cross(around, along)), i / points, r / last)
+    })
+  })
+  for (let r = 0; r < last; r += 1) {
+    for (let i = 0; i < points; i += 1) {
+      const next = (i + 1) % points
+      const v00 = r * points + i
+      const v01 = r * points + next
+      const v10 = (r + 1) * points + i
+      const v11 = (r + 1) * points + next
+      triangle(target, v00, v01, v10)
+      triangle(target, v01, v11, v10)
+    }
+  }
+  if (front) cap(target, item(grid, last), 1)
+  if (back) cap(target, item(grid, 0), -1)
+  return finish(target)
+}
+
+/** Corner-cutting (Chaikin) smoothing that keeps both end points. */
+export function smoothPath(path: readonly Vec3[], iterations = 2): readonly Vec3[] {
+  let current = path
+  for (let n = 0; n < iterations; n += 1) {
+    if (current.length < 3) return current
+    const next: Vec3[] = [item(current, 0)]
+    for (let i = 0; i < current.length - 1; i += 1) {
+      const a = item(current, i)
+      const b = item(current, i + 1)
+      next.push(
+        [0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1], 0.75 * a[2] + 0.25 * b[2]],
+        [0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1], 0.25 * a[2] + 0.75 * b[2]]
+      )
+    }
+    next.push(item(current, current.length - 1))
+    current = next
+  }
+  return current
+}

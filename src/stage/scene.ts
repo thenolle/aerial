@@ -8,7 +8,7 @@ export interface StageOptions {
   readonly twitch: number
 }
 
-const camera: Camera = { eye: [0, 0.25, 6.4], target: [0, 0.2, 0], up: [0, 1, 0], fovY: 0.5, near: 0.1, far: 60 }
+const camera: Camera = { eye: [0, 0.25, 6.8], target: [0, 0.2, 0], up: [0, 1, 0], fovY: 0.5, near: 0.1, far: 60 }
 
 /** Builds the stage scene: the TV head with a gentle idle motion. */
 export function createStageScene(factory: MeshFactory, options: StageOptions): (time: number) => Scene {

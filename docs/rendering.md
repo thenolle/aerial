@@ -34,7 +34,13 @@ Each drawn item has a kind and a few material values.
 
 ## The television head
 
-`src/avatar/tv-head.ts` builds the head from rounded boxes, a bulging screen patch, cylinders and swept tubes. `tvShape` holds every dimension and `tvPalette` every color, so the head is edited as source.
+`src/avatar/tv-head.ts` builds the head from lofted rounded-rectangle rings, rounded boxes, a bulging screen patch, cylinders and swept tubes.
+
+- `tvProfile` is the side silhouette: a front cabinet and a tapered tube behind it.
+- `tvShape` holds the front details: bezel, screen, control panel, knobs, grille and antennae.
+- `tvPalette` holds every color.
+
+The screen shader draws barrel warp, an RGB phosphor mask, scanlines that thin out on bright pixels, chromatic fringing, bloom, a rolling band and glass reflections. Mode 1 is a color-bar test card with a "NO SIGNAL" label.
 
 ## Stage parameters
 
