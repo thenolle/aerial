@@ -1,30 +1,96 @@
 /** @jsxImportSource @gambrel/view */
+import {
+  buttonVariants,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  DescriptionList,
+  StatCard,
+  StatusBadge,
+  Toolbar,
+  ToolbarGroup
+} from '@gambrel/components'
+import { Activity, Monitor, Server, Settings } from '@gambrel/icons'
 import type { LoaderData, PageProps, RouteParams } from '@gambrel/router'
 import type { Child } from '@gambrel/view'
 import type { loader } from './page.server.ts'
 
 export default function HomePage(props: PageProps<RouteParams, LoaderData<typeof loader>>): Child {
-  const { version, profile, output, background } = props.data
+  const { version, profile, resolution, fps, background, address } = props.data
+  const link = buttonVariants({ variant: 'outline', size: 'sm' })
 
   return (
-    <section class="panel">
-      <p class="eyebrow">transmitting</p>
-      <h1>aerial</h1>
+    <div class="studio">
+      <Toolbar class="studio-bar">
+        <ToolbarGroup>
+          <Monitor size={26} />
+          <h1 class="brand">aerial</h1>
+        </ToolbarGroup>
+        <ToolbarGroup>
+          <StatusBadge tone="success">transmitting</StatusBadge>
+          <StatusBadge>v{version}</StatusBadge>
+        </ToolbarGroup>
+      </Toolbar>
+
       <p class="lead">A private avatar studio. This server hosts its pages and its local API.</p>
-      <dl>
-        <dt>Version</dt>
-        <dd>{version}</dd>
-        <dt>Profile</dt>
-        <dd>{profile}</dd>
-        <dt>Output</dt>
-        <dd>{output}</dd>
-        <dt>Background</dt>
-        <dd>{background}</dd>
-      </dl>
-      <ul class="links">
-        <li><a href="/api/health">/api/health</a></li>
-        <li><a href="/api/config">/api/config</a></li>
-      </ul>
-    </section>
+
+      <div class="stats">
+        <StatCard label="Resolution" value={resolution} detail="pixels" />
+        <StatCard label="Frame rate" value={fps} detail="frames per second" />
+        <StatCard label="Background" value={background} detail="output" />
+        <StatCard label="Profile" value={profile} detail="active" />
+      </div>
+
+      <div class="panels">
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <Server size={18} />
+              Local API
+            </CardTitle>
+            <CardDescription>Served on {address}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <DescriptionList
+              items={[
+                { term: 'Health', description: <code>GET /api/health</code> },
+                { term: 'Config', description: <code>GET /api/config</code> }
+              ]}
+            />
+            <div class="actions">
+              <a class={link} href="/api/health">
+                <Activity size={14} />
+                Health
+              </a>
+              <a class={link} href="/api/config">
+                <Settings size={14} />
+                Config
+              </a>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <Settings size={18} />
+              Configuration
+            </CardTitle>
+            <CardDescription>Typed settings, reloaded as the file changes</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <DescriptionList
+              items={[
+                { term: 'File', description: <code>aerial.config.ts</code> },
+                { term: 'Reload', description: 'automatic' },
+                { term: 'Address', description: <code>{address}</code> }
+              ]}
+            />
+          </CardContent>
+        </Card>
+      </div>
+    </div>
   )
 }

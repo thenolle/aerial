@@ -25,13 +25,17 @@ describe('foundation', () => {
     expect(await response.json()).toEqual(defaults)
   })
 
-  test('home page is server rendered', async () => {
+  test('home page is server rendered with gambrel components', async () => {
     const response = await get('/')
     const html = await response.text()
     expect(response.status).toBe(200)
     expect(html).toContain('<html lang="en"')
-    expect(html).toContain('<h1>aerial</h1>')
-    expect(html).toContain('1920 x 1080 at 60 fps')
+    expect(html).toContain('aerial')
+    expect(html).toContain('gb-stat-card')
+    expect(html).toContain('gb-card')
+    expect(html).toContain('<svg')
+    expect(html).toContain('1920 x 1080')
+    expect(html).toContain('/static/components.css')
   })
 
   test('security headers are present', async () => {
@@ -41,10 +45,12 @@ describe('foundation', () => {
     expect(response.headers.get('permissions-policy')).toContain('camera=(self)')
   })
 
-  test('static files are served', async () => {
-    const response = await get('/static/aerial.css')
-    expect(response.status).toBe(200)
-    expect((await response.text()).length).toBeGreaterThan(0)
+  test('stylesheets are served', async () => {
+    for (const path of ['/static/aerial.css', '/static/components.css']) {
+      const response = await get(path)
+      expect(response.status).toBe(200)
+      expect((await response.text()).length).toBeGreaterThan(0)
+    }
   })
 
   test('path traversal and hidden files are not served', async () => {

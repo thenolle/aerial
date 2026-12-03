@@ -8,7 +8,9 @@
         "@gambrel/browser": "^0.2.3",
         "@gambrel/bun": "^0.2.3",
         "@gambrel/compiler": "^0.2.3",
+        "@gambrel/components": "^0.2.3",
         "@gambrel/core": "^0.2.3",
+        "@gambrel/icons": "^0.2.3",
         "@gambrel/reactivity": "^0.2.3",
         "@gambrel/router": "^0.2.3",
         "@gambrel/ssr": "^0.2.3",
@@ -29,7 +31,11 @@
 
     "@gambrel/compiler": ["@gambrel/compiler@0.2.3", "", { "dependencies": { "@gambrel/router": "^0.2.3" } }, "sha512-3Zo1Rh1447rETcqgZM9apWnyC3Q+ElS3VvJWjnf6jwyE4p2m1a8hiK5Io8bSOI9r9cKrwYgelnqEgokrS1cjEQ=="],
 
+    "@gambrel/components": ["@gambrel/components@0.2.3", "", { "dependencies": { "@gambrel/icons": "^0.2.3", "@gambrel/reactivity": "^0.2.3", "@gambrel/view": "^0.2.3" } }, "sha512-5bzwdYWaLy9bxYzgGglMbVx3jKRmP9lrBp5UqGnB1vhPeEq23iQMpH0nolDSbTE1k7sKZaC25bEmUQnSmQXNKg=="],
+
     "@gambrel/core": ["@gambrel/core@0.2.3", "", {}, "sha512-Ak1Rqs1XUSWHesogCA+x8+ectj7qCgRYgkujcJ1XEJUGHStSDOpsobBmFShXWljsS0SdtV+YYqtkdFGTf0PBTQ=="],
+
+    "@gambrel/icons": ["@gambrel/icons@0.2.3", "", { "dependencies": { "@gambrel/view": "^0.2.3" } }, "sha512-K1nWuIcor7ALr7uDDTi2y/uxtbOMhjSdQzMY2F3viTiXZcdMYSxqk2Nju3nEkWPTg/9k/Acv6LbXz5iCeApAmQ=="],
 
     "@gambrel/reactivity": ["@gambrel/reactivity@0.2.3", "", {}, "sha512-/Jc1ds6zSLlH3S1ihFHOg3bWwCiV+BNFQNcOVlxLCnumbZ4o0B51WGzgbO/kI030ZS7peysaYsvr6EPTK5cQKA=="],
 

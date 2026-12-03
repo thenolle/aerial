@@ -5,4 +5,5 @@ dist
 .env
 .vscode
 ci-logs
+public/components.css
 *.log
