@@ -1,5 +1,6 @@
 {
   "name": "aerial",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
@@ -9,8 +10,12 @@
     "url": "https://github.com/thenolle/aerial.git"
   },
   "scripts": {
-    "check": "tsc -p tsconfig.json",
-    "test": "bun test",
+    "generate": "bun scripts/generate.ts",
+    "build": "bun scripts/build.ts",
+    "dev": "bun --watch scripts/dev.ts",
+    "start": "NODE_ENV=production bun dist/server/index.js",
+    "check": "bun run generate && tsc -p tsconfig.json",
+    "test": "bun run generate && bun test",
     "ci": "bun run check && bun run test"
   },
   "dependencies": {

@@ -1,0 +1,1 @@
+export const meta = { name: 'aerial', version: '0.1.0' } as const

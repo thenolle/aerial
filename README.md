@@ -25,14 +25,25 @@ Aerial is a single-user avatar app that runs entirely on one machine. A Bun serv
 - OBS Studio 33.0.2 or newer on Windows, for WebGPU inside a Browser source. Version 33.0.1 and earlier show a black source.
 - Browser source hardware acceleration enabled in OBS (Settings, Advanced, Sources)
 
-## Development
+## Getting started
 
 ```sh
 bun install
-bun run check   # typecheck
-bun run test    # unit tests
-bun run ci      # both
+bun run dev
 ```
+
+The server listens on `http://127.0.0.1:4177` by default. Settings live in `aerial.config.ts` and reload while the server runs. See [docs/configuration.md](docs/configuration.md).
+
+## Scripts
+
+| Script          | What it does                                      |
+| --------------- | ------------------------------------------------- |
+| `bun run dev`   | Start the server and rebuild the client on change |
+| `bun run build` | Build the production bundle into `dist`           |
+| `bun run start` | Run the production build                          |
+| `bun run check` | Generate routes and typecheck                     |
+| `bun run test`  | Run the tests                                     |
+| `bun run ci`    | Typecheck, then test                              |
 
 Continuous integration publishes its logs to the `ci-logs` branch. See [docs/ci-logs.md](docs/ci-logs.md).
 
