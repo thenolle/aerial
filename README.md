@@ -34,6 +34,8 @@ bun run dev
 
 The server listens on `http://127.0.0.1:4177` by default. Settings live in `aerial.config.ts` and reload while the server runs. See [docs/configuration.md](docs/configuration.md).
 
+Open `http://127.0.0.1:4177/stage?debug=1` in a WebGPU browser to see the stage with diagnostics. To use it in OBS, see [docs/obs.md](docs/obs.md).
+
 ## Scripts
 
 | Script          | What it does                                      |

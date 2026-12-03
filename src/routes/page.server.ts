@@ -10,17 +10,20 @@ type PageData = {
   fps: string
   background: string
   address: string
+  stageUrl: string
 }
 
 export const loader: Loader<RouteParams, PageData, Context> = () => {
   const config = activeConfig()
   const { width, height, fps, background } = config.output
+  const address = `${config.server.host}:${config.server.port}`
   return {
     version: meta.version,
     profile: config.profile,
     resolution: `${width} x ${height}`,
     fps: String(fps),
     background: background.kind === 'transparent' ? 'transparent' : background.color,
-    address: `${config.server.host}:${config.server.port}`
+    address,
+    stageUrl: `http://${address}/stage`
   }
 }

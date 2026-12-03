@@ -12,13 +12,13 @@ import {
   Toolbar,
   ToolbarGroup
 } from '@gambrel/components'
-import { Activity, Monitor, Server, Settings } from '@gambrel/icons'
+import { Activity, Monitor, Server, Settings, Video } from '@gambrel/icons'
 import type { LoaderData, PageProps, RouteParams } from '@gambrel/router'
 import type { Child } from '@gambrel/view'
 import type { loader } from './page.server.ts'
 
 export default function HomePage(props: PageProps<RouteParams, LoaderData<typeof loader>>): Child {
-  const { version, profile, resolution, fps, background, address } = props.data
+  const { version, profile, resolution, fps, background, address, stageUrl } = props.data
   const link = buttonVariants({ variant: 'outline', size: 'sm' })
 
   return (
@@ -44,6 +44,35 @@ export default function HomePage(props: PageProps<RouteParams, LoaderData<typeof
       </div>
 
       <div class="panels">
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              <Video size={18} />
+              Stage
+            </CardTitle>
+            <CardDescription>The avatar output, for an OBS browser source</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <DescriptionList
+              items={[
+                { term: 'URL', description: <code>{stageUrl}</code> },
+                { term: 'Size', description: resolution },
+                { term: 'Background', description: background }
+              ]}
+            />
+            <div class="actions">
+              <a class={link} href="/stage">
+                <Monitor size={14} />
+                Open stage
+              </a>
+              <a class={link} href="/stage?debug=1">
+                <Activity size={14} />
+                Diagnostics
+              </a>
+            </div>
+          </CardContent>
+        </Card>
+
         <Card>
           <CardHeader>
             <CardTitle>

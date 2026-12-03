@@ -1,6 +1,7 @@
 import { watch } from 'node:fs'
 import { join } from 'node:path'
 import { buildClient, loadConfig } from '@gambrel/compiler'
+import { buildStage } from './stage.ts'
 
 process.env['NODE_ENV'] = 'development'
 
@@ -10,7 +11,8 @@ const config = await loadConfig(root)
 async function rebuild(): Promise<void> {
   try {
     const result = await buildClient({ root, config, mode: 'development' })
-    console.log(`[gambrel] client rebuilt (${result.outputs.length} files); reload the page`)
+    await buildStage({ root, outdir: join(root, 'dist', 'client'), mode: 'development' })
+    console.log(`[gambrel] client rebuilt (${result.outputs.length} files, stage bundle); reload the page`)
   } catch (error) {
     console.error('[gambrel] client build failed', error)
   }

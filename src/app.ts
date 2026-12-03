@@ -5,6 +5,7 @@ import { components, hooks, routes } from '../.gambrel/manifest.server.ts'
 import type { AerialConfig } from './config/schema.ts'
 import { secure } from './server/headers.ts'
 import { useConfig } from './server/runtime.ts'
+import { stageDocument } from './server/stage.ts'
 import { meta } from './shared/meta.ts'
 
 export interface ApplicationOptions {
@@ -15,6 +16,8 @@ export interface ApplicationOptions {
   readonly config: () => AerialConfig
 }
 
+const html = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }
+
 export function createApplication(options: ApplicationOptions): App {
   useConfig(options.config)
   const documents = createDocumentHandler<Context>({ routes, components, hooks, entry: options.entry, development: options.development })
@@ -24,5 +27,6 @@ export function createApplication(options: ApplicationOptions): App {
     .use(staticFiles({ directory: options.publicDir, prefix: '/static' }))
     .get('/api/health', () => json({ ok: true, name: meta.name, version: meta.version }))
     .get('/api/config', () => json(options.config()))
+    .get('/stage', () => new Response(stageDocument(), { headers: html }))
     .notFound((context) => documents.handle(context.request, context))
 }

@@ -52,3 +52,4 @@ Copy `.env.example` to `.env` to set them. The `.env` file is never committed.
 
 - `GET /api/health` returns the app name and version.
 - `GET /api/config` returns the active configuration.
+- `GET /stage` serves the stage page for an OBS browser source. Add `?debug=1` for diagnostics.

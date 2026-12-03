@@ -36,6 +36,17 @@ describe('foundation', () => {
     expect(html).toContain('<svg')
     expect(html).toContain('1920 x 1080')
     expect(html).toContain('/static/components.css')
+    expect(html).toContain('/stage?debug=1')
+  })
+
+  test('the stage page is a bare document', async () => {
+    const response = await get('/stage')
+    const html = await response.text()
+    expect(response.status).toBe(200)
+    expect(response.headers.get('content-type')).toContain('text/html')
+    expect(response.headers.get('cache-control')).toBe('no-store')
+    expect(html).toContain('<canvas id="stage">')
+    expect(html).not.toContain('class="shell"')
   })
 
   test('security headers are present', async () => {
