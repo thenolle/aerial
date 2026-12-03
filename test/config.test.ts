@@ -69,16 +69,21 @@ describe('loader and store', () => {
     expect(await loadAerialConfig('.')).toEqual(defaults)
   })
 
-  test('a new revision loads the changed file', async () => {
+  test('every load reads the current file', async () => {
     await write('export default { server: { port: 5001 } }')
-    expect((await loadAerialConfig(dir, 0)).server.port).toBe(5001)
+    expect((await loadAerialConfig(dir)).server.port).toBe(5001)
     await write('export default { server: { port: 5002 } }')
-    expect((await loadAerialConfig(dir, 1)).server.port).toBe(5002)
+    expect((await loadAerialConfig(dir)).server.port).toBe(5002)
   })
 
   test('a file without a default export is rejected', async () => {
     await write('export const nothing = 1')
-    expect(loadAerialConfig(dir)).rejects.toBeInstanceOf(ConfigError)
+    await expect(loadAerialConfig(dir)).rejects.toBeInstanceOf(ConfigError)
+  })
+
+  test('a file that cannot be parsed is reported', async () => {
+    await write('export default {')
+    await expect(loadAerialConfig(dir)).rejects.toThrow('Could not load')
   })
 
   test('the store reloads, notifies and keeps the last valid configuration', async () => {
@@ -93,6 +98,8 @@ describe('loader and store', () => {
     expect(await store.reload()).toBe(true)
     expect(store.current().server.port).toBe(5002)
     expect(seen).toEqual([5002])
+
+    expect(await store.reload()).toBe(false)
 
     await write('export default { server: { port: 99999 } }')
     expect(await store.reload()).toBe(false)

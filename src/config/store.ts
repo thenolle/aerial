@@ -17,16 +17,14 @@ export interface StoreOptions {
 }
 
 export async function createConfigStore(root: string, options: StoreOptions): Promise<ConfigStore> {
-  let revision = 0
-  let config = await loadAerialConfig(root, revision)
+  let config = await loadAerialConfig(root)
   const listeners = new Set<ConfigListener>()
   const report = options.onError ?? ((error: unknown) => console.error('[aerial] configuration not reloaded', error))
   let queue: Promise<boolean> = Promise.resolve(false)
 
   async function apply(): Promise<boolean> {
-    revision += 1
     try {
-      const next = await loadAerialConfig(root, revision)
+      const next = await loadAerialConfig(root)
       if (JSON.stringify(next) === JSON.stringify(config)) return false
       const previous = config
       config = next

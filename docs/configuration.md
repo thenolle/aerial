@@ -37,7 +37,7 @@ The file is checked when the server starts and every time it changes. Unknown se
 
 ## Live reload
 
-While the server runs, saving `aerial.config.ts` reloads it. If the new file is invalid, the error is logged and the last valid configuration stays active. Changes to `server.host` and `server.port` apply after a restart.
+While the server runs, saving `aerial.config.ts` reloads it. Each load runs in a fresh Bun process, so the server always reads the current file and never a cached copy. If the new file is invalid, the error is logged and the last valid configuration stays active. Changes to `server.host` and `server.port` apply after a restart.
 
 ## Environment variables
 
