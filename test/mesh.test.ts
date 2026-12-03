@@ -153,10 +153,18 @@ describe('loft and smoothing', () => {
     expect(maxZ).toBeCloseTo(0.5, 6)
   })
 
-  test('a loft rejects rings that are out of order or too rounded', () => {
+  test('a loft rejects too few rings and corner radii that do not fit', () => {
     expect(() => loft([{ z: 0, width: 1, height: 1, radius: 0.2 }])).toThrow(RangeError)
-    expect(() => loft([{ z: 1, width: 1, height: 1, radius: 0.2 }, { z: 0, width: 1, height: 1, radius: 0.2 }])).toThrow(RangeError)
     expect(() => loft([{ z: 0, width: 1, height: 1, radius: 0.9 }, { z: 1, width: 1, height: 1, radius: 0.2 }])).toThrow(RangeError)
+  })
+
+  test('a loft can fold back on itself to form a frame with an opening', () => {
+    const mesh = loft([
+      { z: 0, width: 2, height: 1.6, radius: 0.3 },
+      { z: 0.3, width: 2, height: 1.6, radius: 0.3 },
+      { z: 0.3, width: 1.4, height: 1, radius: 0.2, x: -0.2 }
+    ].map((ring, i) => ({ ...ring, z: ring.z + i * 0.001 })), 48, false, false)
+    expect(mesh.indices.length).toBeGreaterThan(0)
   })
 
   test('smoothing keeps the end points and adds points', () => {

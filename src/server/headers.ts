@@ -2,7 +2,7 @@
 // microphone, and nothing is loaded from other origins.
 const csp = [
   "default-src 'self'",
-  "script-src 'self'",
+	"script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",

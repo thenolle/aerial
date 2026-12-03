@@ -7,3 +7,5 @@ dist
 ci-logs
 public/components.css
 *.log
+public/mediapipe
+public/models

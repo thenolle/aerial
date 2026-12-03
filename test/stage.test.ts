@@ -16,12 +16,13 @@ describe('stage page', () => {
     expect(html).toContain('src="/assets/stage.js"')
   })
 
-  test('the stage script bundles for the browser', async () => {
+  test('the stage and tracker scripts bundle for the browser', async () => {
     const outdir = await mkdtemp(join(tmpdir(), 'aerial-stage-'))
     try {
       const outputs = await buildStage({ root: '.', outdir, mode: 'production' })
-      expect(outputs.length).toBeGreaterThan(0)
+      expect(outputs.length).toBe(2)
       expect(Bun.file(join(outdir, 'stage.js')).size).toBeGreaterThan(0)
+      expect(Bun.file(join(outdir, 'tracker.js')).size).toBeGreaterThan(0)
     } finally {
       await rm(outdir, { recursive: true, force: true })
     }

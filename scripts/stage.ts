@@ -6,17 +6,26 @@ export interface StageBuild {
   readonly mode: 'development' | 'production'
 }
 
-/** Bundles the stage page script into `<outdir>/stage.js`. */
+const entries = [
+  ['stage', join('src', 'stage', 'main.ts')],
+  ['tracker', join('src', 'tracker', 'main.ts')]
+] as const
+
+/** Bundles the stage and tracker page scripts into `<outdir>/stage.js` and `<outdir>/tracker.js`. */
 export async function buildStage(options: StageBuild): Promise<readonly string[]> {
-  const result = await Bun.build({
-    entrypoints: [join(options.root, 'src', 'stage', 'main.ts')],
-    outdir: options.outdir,
-    naming: 'stage.js',
-    target: 'browser',
-    format: 'esm',
-    minify: options.mode === 'production',
-    sourcemap: options.mode === 'production' ? 'none' : 'inline'
-  })
-  if (!result.success) throw new AggregateError(result.logs, 'The stage bundle failed to build')
-  return result.outputs.map((output) => output.path)
+  const outputs: string[] = []
+  for (const [name, entry] of entries) {
+    const result = await Bun.build({
+      entrypoints: [join(options.root, entry)],
+      outdir: options.outdir,
+      naming: `${name}.js`,
+      target: 'browser',
+      format: 'esm',
+      minify: options.mode === 'production',
+      sourcemap: options.mode === 'production' ? 'none' : 'inline'
+    })
+    if (!result.success) throw new AggregateError(result.logs, `The ${name} bundle failed to build`)
+    outputs.push(...result.outputs.map((output) => output.path))
+  }
+  return outputs
 }

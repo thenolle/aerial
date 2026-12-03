@@ -357,6 +357,8 @@ export interface LoftRing {
   readonly width: number
   readonly height: number
   readonly radius: number
+  /** Sideways shift of the ring center. */
+  readonly x?: number
 }
 
 function cap(target: Builder, ring: readonly Vec3[], direction: 1 | -1): void {
@@ -370,7 +372,10 @@ function cap(target: Builder, ring: readonly Vec3[], direction: 1 | -1): void {
   })
 }
 
-/** Lofts rounded-rectangle rings along +Z. Rings must be ordered by increasing z. */
+/**
+ * Lofts rounded-rectangle rings in order. The rings may move in any direction; the surface
+ * faces outward when the rings run back to front along the outside of the shape.
+ */
 export function loft(rings: readonly LoftRing[], points = 96, front = true, back = true): MeshData {
   if (rings.length < 2 || points < 8) throw new RangeError('A loft needs at least 2 rings and 8 points per ring')
   const target = builder()
@@ -378,11 +383,10 @@ export function loft(rings: readonly LoftRing[], points = 96, front = true, back
     const hw = ring.width / 2
     const hh = ring.height / 2
     if (ring.radius <= 0 || ring.radius > Math.min(hw, hh)) throw new RangeError(`Ring ${index} has a corner radius that does not fit`)
-    if (index > 0 && ring.z <= item(rings, index - 1).z) throw new RangeError('Loft rings must have increasing z')
     const total = perimeter(hw, hh, ring.radius)
     return Array.from({ length: points }, (_, i): Vec3 => {
       const [x, y] = roundedRectPoint((i / points) * total, hw, hh, ring.radius)
-      return [x, y, ring.z]
+      return [x + (ring.x ?? 0), y, ring.z]
     })
   })
   const last = grid.length - 1

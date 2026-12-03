@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import { createTvHead, tvShape, type MeshFactory } from '../src/avatar/tv-head.ts'
+import { createTvHead, frameRings, tvShape, type MeshFactory } from '../src/avatar/tv-head.ts'
+import { loft } from '../src/engine/mesh.ts'
 import type { GpuMesh } from '../src/engine/types.ts'
 import { at } from '../src/shared/at.ts'
 
@@ -14,17 +15,17 @@ describe('tv head', () => {
     for (const item of head.items) for (const value of item.model) expect(Number.isFinite(value)).toBe(true)
   })
 
-  test('the pose turns the head parts around the origin', () => {
+  test('the pose turns the head parts around the pivot', () => {
     const head = createTvHead(factory)
     head.update({ ...pose, rotation: [0, Math.PI / 2, 0] })
-    expect(at(head.screen.model, 12)).toBeCloseTo(tvShape.screenZ, 5)
-    expect(at(head.screen.model, 14)).toBeCloseTo(-tvShape.screenX, 5)
+    expect(at(head.screen.model, 12)).toBeCloseTo(tvShape.screenZ - tvShape.pivotZ, 5)
+    expect(at(head.screen.model, 14)).toBeCloseTo(-tvShape.openingX, 5)
   })
 
   test('the screen mode follows the pose', () => {
     const head = createTvHead(factory)
-    head.update({ ...pose, screen: 2 })
-    expect(head.screen.mode).toBe(2)
+    head.update({ ...pose, screen: 4 })
+    expect(head.screen.mode).toBe(4)
   })
 
   test('twitching moves at least one antenna tip', () => {
@@ -34,5 +35,12 @@ describe('tv head', () => {
     agitated.update({ ...pose, twitch: 1 })
     const shifts = calm.antennaTips.map((tip, i) => Math.abs(at(tip.model, 12) - at(agitated.antennaTips[i]?.model ?? tip.model, 12)))
     expect(Math.max(...shifts)).toBeGreaterThan(1e-4)
+  })
+
+  test('the frame rings narrow from the outside into the opening and form a valid loft', () => {
+    const rings = frameRings()
+    expect(rings[0]?.width).toBeCloseTo(tvShape.frameWidth, 6)
+    expect(rings[rings.length - 1]?.width).toBeCloseTo(tvShape.openingWidth, 6)
+    expect(() => loft(rings, 48, false, false)).not.toThrow()
   })
 })
