@@ -4,128 +4,164 @@ Generated 1 routes (0 files updated)
 bun test v1.4.5 (a7733435c)
 
 ::group::test/uniforms.test.ts:
-(pass) uniform layout > sizes are multiples of 16 bytes [0.03ms]
-(pass) uniform layout > the WGSL structs match the packed sizes [0.26ms]
-(pass) uniform layout > frame values land at their offsets [0.48ms]
-(pass) uniform layout > object values land at their offsets [0.47ms]
+(pass) uniform layout > sizes are multiples of 16 bytes [0.02ms]
+(pass) uniform layout > the WGSL structs match the packed sizes [0.15ms]
+(pass) uniform layout > frame values land at their offsets [0.39ms]
+(pass) uniform layout > object values land at their offsets [0.30ms]
 
 ::endgroup::
 
 ::group::test/env.test.ts:
-(pass) configuration > .env.example lists every variable the code reads [3.44ms]
-(pass) configuration > secrets and generated files stay out of the repository [0.24ms]
+(pass) configuration > .env.example lists every variable the code reads [2.50ms]
+(pass) configuration > secrets and generated files stay out of the repository [0.23ms]
+
+::endgroup::
+
+::group::test/tracking.test.ts:
+(pass) pose > euler angles round-trip through a matrix [0.06ms]
+(pass) pose > blendshapes become an expression [0.08ms]
+(pass) one euro filter > a constant input stays constant [0.11ms]
+45 |     let spread = 0
+46 |     for (let t = 0; t < 60; t += 1) {
+47 |       const noisy = (t % 2 === 0 ? 1 : -1) * 0.05
+48 |       spread = Math.max(spread, Math.abs(filter.filter(noisy, t * 16)))
+49 |     }
+50 |     expect(spread).toBeLessThan(0.05)
+                        ^
+error: expect(received).toBeLessThan(expected)
+
+Expected: < 0.05
+Received: 0.05
+
+      at <anonymous> (/home/runner/work/aerial/aerial/test/tracking.test.ts:50:20)
+
+::error file=test/tracking.test.ts,line=50,col=20,title=error: expect(received).toBeLessThan(expected)::Expected: < 0.05%0AReceived: 0.05%0A%0A      at <anonymous> (/home/runner/work/aerial/aerial/test/tracking.test.ts:50:20)
+(fail) one euro filter > jitter is reduced while a real move is followed [0.31ms]
+(pass) frames > a valid frame is accepted and copied [0.19ms]
+(pass) frames > malformed frames are rejected [0.04ms]
+(pass) relay > a published frame reaches a connected stream and becomes the latest [0.33ms]
+(pass) tracking routes > a valid frame is accepted [0.81ms]
+(pass) tracking routes > an invalid frame is rejected [0.16ms]
+(pass) tracking routes > a frame from another origin is rejected [0.08ms]
+(pass) tracking routes > the tracker page has a preview and its script [0.15ms]
 
 ::endgroup::
 
 ::group::test/stage.test.ts:
-(pass) stage page > the document has a canvas, a transparent body, a debug panel and the stage script [0.03ms]
-(pass) stage page > the stage script bundles for the browser [6.89ms]
-(pass) clear colors > transparent clears to nothing [0.10ms]
-(pass) clear colors > hex colors are parsed with and without alpha [0.09ms]
-(pass) frame statistics > average, worst and rate follow the samples [0.20ms]
-(pass) frame statistics > old samples fall out of the window and recent is oldest first [0.14ms]
+(pass) stage page > the document has a canvas, a transparent body, a debug panel and the stage script [0.04ms]
+(pass) stage page > the stage and tracker scripts bundle for the browser [14.56ms]
+(pass) clear colors > transparent clears to nothing [0.06ms]
+(pass) clear colors > hex colors are parsed with and without alpha [0.05ms]
+(pass) frame statistics > average, worst and rate follow the samples [0.11ms]
+(pass) frame statistics > old samples fall out of the window and recent is oldest first [0.06ms]
 
 ::endgroup::
 
 ::group::test/config.test.ts:
-(pass) schema > an empty configuration resolves to the defaults [0.25ms]
-(pass) schema > partial settings are merged with the defaults [0.07ms]
-(pass) schema > every problem is reported at once [0.23ms]
-(pass) schema > colors are validated and normalised [0.13ms]
-(pass) schema > a non-object configuration is rejected [0.04ms]
-(pass) loader and store > a missing file falls back to the defaults [0.73ms]
-(pass) loader and store > the repository configuration is valid [19.53ms]
-(pass) loader and store > every load reads the current file [43.14ms]
-(pass) loader and store > a file without a default export is rejected [27.34ms]
-(pass) loader and store > a file that cannot be parsed is reported [11.10ms]
-(pass) loader and store > the store reloads, notifies and keeps the last valid configuration [85.53ms]
+(pass) schema > an empty configuration resolves to the defaults [0.17ms]
+(pass) schema > partial settings are merged with the defaults [0.05ms]
+(pass) schema > every problem is reported at once [0.11ms]
+(pass) schema > colors are validated and normalised [0.08ms]
+(pass) schema > a non-object configuration is rejected [0.03ms]
+(pass) loader and store > a missing file falls back to the defaults [0.45ms]
+(pass) loader and store > the repository configuration is valid [13.55ms]
+(pass) loader and store > every load reads the current file [25.72ms]
+(pass) loader and store > a file without a default export is rejected [13.25ms]
+(pass) loader and store > a file that cannot be parsed is reported [5.14ms]
+(pass) loader and store > the store reloads, notifies and keeps the last valid configuration [51.15ms]
 
 ::endgroup::
 
 ::group::test/smoke.test.ts:
-(pass) foundation > health route answers json [1.35ms]
-(pass) foundation > config route returns the active configuration [0.21ms]
-(pass) foundation > home page is server rendered with gambrel components [5.44ms]
-(pass) foundation > the stage page is a bare document [0.19ms]
-(pass) foundation > security headers are present [1.18ms]
+(pass) foundation > health route answers json [0.23ms]
+(pass) foundation > config route returns the active configuration [0.12ms]
+(pass) foundation > home page is server rendered with gambrel components [3.07ms]
+(pass) foundation > the stage page is a bare document [0.20ms]
+(pass) foundation > security headers are present [0.59ms]
 (pass) foundation > stylesheets are served [1.92ms]
-(pass) foundation > path traversal and hidden files are not served [0.61ms]
-(pass) foundation > unknown pages answer 404 [0.17ms]
-(pass) foundation > package version matches the app version [0.21ms]
+(pass) foundation > path traversal and hidden files are not served [0.45ms]
+(pass) foundation > unknown pages answer 404 [0.08ms]
+(pass) foundation > package version matches the app version [0.14ms]
 
 ::endgroup::
 
 ::group::test/tv-head.test.ts:
-(pass) tv head > it has exactly one screen and finite transforms after an update [15.63ms]
-(pass) tv head > the pose turns the head parts around the origin [8.55ms]
-(pass) tv head > the screen mode follows the pose [6.07ms]
-(pass) tv head > twitching moves at least one antenna tip [10.41ms]
+(pass) tv head > it has exactly one screen and finite transforms after an update [9.84ms]
+(pass) tv head > the pose turns the head parts around the pivot [4.54ms]
+(pass) tv head > the screen mode follows the pose [4.44ms]
+(pass) tv head > twitching moves at least one antenna tip [8.80ms]
+(pass) tv head > the frame rings narrow from the outside into the opening and form a valid loft [0.43ms]
 
 ::endgroup::
 
 ::group::test/mesh.test.ts:
-(pass) sphere mesh > indices form whole triangles inside the vertex range [0.63ms]
-(pass) sphere mesh > normals and outline normals have unit length [0.46ms]
-(pass) sphere mesh > uv coordinates stay inside 0 to 1 [0.34ms]
-(pass) sphere mesh > triangles wind counter-clockwise seen from outside [0.81ms]
-(pass) sphere mesh > vertices at the same position share one outline normal [0.74ms]
-(pass) box mesh > indices form whole triangles inside the vertex range [0.02ms]
-(pass) box mesh > normals and outline normals have unit length [0.03ms]
-(pass) box mesh > uv coordinates stay inside 0 to 1 [0.09ms]
-(pass) box mesh > triangles wind counter-clockwise seen from outside [0.04ms]
-(pass) box mesh > vertices at the same position share one outline normal [0.08ms]
-(pass) cylinder mesh > indices form whole triangles inside the vertex range [0.11ms]
-(pass) cylinder mesh > normals and outline normals have unit length [0.13ms]
-(pass) cylinder mesh > uv coordinates stay inside 0 to 1 [0.14ms]
-(pass) cylinder mesh > triangles wind counter-clockwise seen from outside [0.27ms]
-(pass) cylinder mesh > vertices at the same position share one outline normal [0.27ms]
-(pass) rounded box mesh > indices form whole triangles inside the vertex range [0.58ms]
-(pass) rounded box mesh > normals and outline normals have unit length [0.72ms]
-(pass) rounded box mesh > uv coordinates stay inside 0 to 1 [0.63ms]
-(pass) rounded box mesh > triangles wind counter-clockwise seen from outside [1.23ms]
-(pass) rounded box mesh > vertices at the same position share one outline normal [1.05ms]
-(pass) screen patch mesh > indices form whole triangles inside the vertex range [0.40ms]
-(pass) screen patch mesh > normals and outline normals have unit length [0.28ms]
-(pass) screen patch mesh > uv coordinates stay inside 0 to 1 [0.91ms]
-(pass) screen patch mesh > triangles wind counter-clockwise seen from outside [0.55ms]
-(pass) screen patch mesh > vertices at the same position share one outline normal [0.52ms]
-(pass) tube mesh > indices form whole triangles inside the vertex range [0.04ms]
-(pass) tube mesh > normals and outline normals have unit length [0.05ms]
+(pass) sphere mesh > indices form whole triangles inside the vertex range [0.50ms]
+(pass) sphere mesh > normals and outline normals have unit length [0.38ms]
+(pass) sphere mesh > uv coordinates stay inside 0 to 1 [0.25ms]
+(pass) sphere mesh > triangles wind counter-clockwise seen from outside [0.73ms]
+(pass) sphere mesh > vertices at the same position share one outline normal [0.62ms]
+(pass) box mesh > indices form whole triangles inside the vertex range [0.01ms]
+(pass) box mesh > normals and outline normals have unit length [0.02ms]
+(pass) box mesh > uv coordinates stay inside 0 to 1 [0.02ms]
+(pass) box mesh > triangles wind counter-clockwise seen from outside [0.03ms]
+(pass) box mesh > vertices at the same position share one outline normal [0.03ms]
+(pass) cylinder mesh > indices form whole triangles inside the vertex range [0.05ms]
+(pass) cylinder mesh > normals and outline normals have unit length [0.06ms]
+(pass) cylinder mesh > uv coordinates stay inside 0 to 1 [0.07ms]
+(pass) cylinder mesh > triangles wind counter-clockwise seen from outside [0.05ms]
+(pass) cylinder mesh > vertices at the same position share one outline normal [0.10ms]
+(pass) rounded box mesh > indices form whole triangles inside the vertex range [0.34ms]
+(pass) rounded box mesh > normals and outline normals have unit length [0.33ms]
+(pass) rounded box mesh > uv coordinates stay inside 0 to 1 [0.30ms]
+(pass) rounded box mesh > triangles wind counter-clockwise seen from outside [0.79ms]
+(pass) rounded box mesh > vertices at the same position share one outline normal [0.54ms]
+(pass) screen patch mesh > indices form whole triangles inside the vertex range [0.22ms]
+(pass) screen patch mesh > normals and outline normals have unit length [0.18ms]
+(pass) screen patch mesh > uv coordinates stay inside 0 to 1 [0.16ms]
+(pass) screen patch mesh > triangles wind counter-clockwise seen from outside [0.34ms]
+(pass) screen patch mesh > vertices at the same position share one outline normal [0.28ms]
+(pass) tube mesh > indices form whole triangles inside the vertex range [0.03ms]
+(pass) tube mesh > normals and outline normals have unit length [0.02ms]
 (pass) tube mesh > uv coordinates stay inside 0 to 1 [0.02ms]
-(pass) tube mesh > triangles wind counter-clockwise seen from outside [0.09ms]
-(pass) tube mesh > vertices at the same position share one outline normal [0.10ms]
-(pass) loft mesh > indices form whole triangles inside the vertex range [0.19ms]
-(pass) loft mesh > normals and outline normals have unit length [0.22ms]
-(pass) loft mesh > uv coordinates stay inside 0 to 1 [0.16ms]
-(pass) loft mesh > triangles wind counter-clockwise seen from outside [0.34ms]
-(pass) loft mesh > vertices at the same position share one outline normal [0.62ms]
-(pass) smoothed tube mesh > indices form whole triangles inside the vertex range [0.10ms]
-(pass) smoothed tube mesh > normals and outline normals have unit length [0.12ms]
-(pass) smoothed tube mesh > uv coordinates stay inside 0 to 1 [0.11ms]
-(pass) smoothed tube mesh > triangles wind counter-clockwise seen from outside [0.40ms]
-(pass) smoothed tube mesh > vertices at the same position share one outline normal [0.39ms]
-(pass) primitive shapes > a box has 24 vertices and 12 triangles [0.19ms]
-(pass) primitive shapes > a rounded box stays inside its extents and reaches them [0.90ms]
-(pass) primitive shapes > a screen patch bulges toward +Z and stays inside its rectangle [0.92ms]
-(pass) primitive shapes > degenerate shapes are rejected [0.24ms]
-(pass) loft and smoothing > a loft spans its rings and caps both ends [0.45ms]
-(pass) loft and smoothing > a loft rejects rings that are out of order or too rounded [0.17ms]
-(pass) loft and smoothing > smoothing keeps the end points and adds points [0.11ms]
+(pass) tube mesh > triangles wind counter-clockwise seen from outside [0.06ms]
+(pass) tube mesh > vertices at the same position share one outline normal [0.04ms]
+(pass) loft mesh > indices form whole triangles inside the vertex range [0.14ms]
+(pass) loft mesh > normals and outline normals have unit length [0.16ms]
+(pass) loft mesh > uv coordinates stay inside 0 to 1 [0.13ms]
+(pass) loft mesh > triangles wind counter-clockwise seen from outside [0.22ms]
+(pass) loft mesh > vertices at the same position share one outline normal [0.27ms]
+(pass) smoothed tube mesh > indices form whole triangles inside the vertex range [0.11ms]
+(pass) smoothed tube mesh > normals and outline normals have unit length [0.08ms]
+(pass) smoothed tube mesh > uv coordinates stay inside 0 to 1 [0.07ms]
+(pass) smoothed tube mesh > triangles wind counter-clockwise seen from outside [0.21ms]
+(pass) smoothed tube mesh > vertices at the same position share one outline normal [0.14ms]
+(pass) primitive shapes > a box has 24 vertices and 12 triangles [0.09ms]
+(pass) primitive shapes > a rounded box stays inside its extents and reaches them [0.91ms]
+(pass) primitive shapes > a screen patch bulges toward +Z and stays inside its rectangle [0.45ms]
+(pass) primitive shapes > degenerate shapes are rejected [0.13ms]
+(pass) loft and smoothing > a loft spans its rings and caps both ends [0.27ms]
+(pass) loft and smoothing > a loft rejects too few rings and corner radii that do not fit [0.06ms]
+(pass) loft and smoothing > a loft can fold back on itself to form a frame with an opening [0.22ms]
+(pass) loft and smoothing > smoothing keeps the end points and adds points [0.07ms]
 
 ::endgroup::
 
 ::group::test/math.test.ts:
-(pass) matrices > multiplying by the identity changes nothing [0.10ms]
-(pass) matrices > compose applies scale then translation [0.14ms]
-(pass) matrices > a quarter turn of yaw sends +X to -Z [0.06ms]
-(pass) matrices > translations add up when multiplied [0.05ms]
-(pass) matrices > perspective maps the near plane to depth 0 and the far plane to depth 1 [0.09ms]
-(pass) matrices > lookAt moves the eye to the origin and the target onto -Z [0.18ms]
-(pass) matrices > the normal matrix keeps normals perpendicular under non-uniform scale [0.10ms]
+(pass) matrices > multiplying by the identity changes nothing [0.09ms]
+(pass) matrices > compose applies scale then translation [0.07ms]
+(pass) matrices > a quarter turn of yaw sends +X to -Z [0.03ms]
+(pass) matrices > translations add up when multiplied [0.02ms]
+(pass) matrices > perspective maps the near plane to depth 0 and the far plane to depth 1 [0.05ms]
+(pass) matrices > lookAt moves the eye to the origin and the target onto -Z [0.13ms]
+(pass) matrices > the normal matrix keeps normals perpendicular under non-uniform scale [0.05ms]
 
 ::endgroup::
 
- 90 pass
- 0 fail
- 24750 expect() calls
-Ran 90 tests across 8 files. [315.00ms]
+1 tests failed:
+(fail) one euro filter > jitter is reduced while a real move is followed [0.31ms]
+
+ 102 pass
+ 1 fail
+ 24922 expect() calls
+Ran 103 tests across 9 files. [203.00ms]
+error: script "test" exited with code 1

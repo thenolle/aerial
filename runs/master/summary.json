@@ -1,13 +1,13 @@
 {
-  "sha": "508356ea581ff47696fbdd9fef058cab18ac1e97",
+  "sha": "1378d8a779ae18521a7f575ce2f68461c73e18e3",
   "ref": "master",
   "event": "push",
   "actor": "thenolle",
-  "run": "https://github.com/thenolle/aerial/actions/runs/47180618222",
-  "at": "2026-12-03T19:02:54Z",
+  "run": "https://github.com/thenolle/aerial/actions/runs/47184155205",
+  "at": "2026-12-03T19:21:57Z",
   "steps": {
     "install": "success",
     "check": "success",
-    "test": "success"
+    "test": "failure"
   }
 }
