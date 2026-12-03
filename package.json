@@ -1,0 +1,32 @@
+{
+  "name": "aerial",
+  "private": true,
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Nolly",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/thenolle/aerial.git"
+  },
+  "scripts": {
+    "check": "tsc -p tsconfig.json",
+    "test": "bun test",
+    "ci": "bun run check && bun run test"
+  },
+  "dependencies": {
+    "@gambrel/browser": "^0.2.3",
+    "@gambrel/bun": "^0.2.3",
+    "@gambrel/compiler": "^0.2.3",
+    "@gambrel/core": "^0.2.3",
+    "@gambrel/reactivity": "^0.2.3",
+    "@gambrel/router": "^0.2.3",
+    "@gambrel/ssr": "^0.2.3",
+    "@gambrel/view": "^0.2.3",
+    "@mediapipe/tasks-vision": "^1.2.3"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@webgpu/types": "^0.1.74",
+    "typescript": "^7.0.2"
+  }
+}
