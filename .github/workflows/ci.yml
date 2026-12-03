@@ -12,14 +12,95 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
-      - run: bun install --frozen-lockfile
-      - name: Verify
-        run: bun run ci
+
+      - name: Record environment
+        run: |
+          mkdir -p ci-logs
+          {
+            echo "bun $(bun --version)"
+            echo "runner $(uname -srm)"
+            echo "sha $GITHUB_SHA"
+          } | tee ci-logs/environment.log
+
+      - name: Install
+        id: install
+        run: bun install --frozen-lockfile 2>&1 | tee ci-logs/install.log
+
+      - name: Typecheck
+        id: check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: bun run check 2>&1 | tee ci-logs/check.log
+
+      - name: Test
+        id: test
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: bun run test 2>&1 | tee ci-logs/test.log
+
+      - name: Summarize
+        if: ${{ always() }}
+        env:
+          INSTALL: ${{ steps.install.outcome }}
+          CHECK: ${{ steps.check.outcome }}
+          TEST: ${{ steps.test.outcome }}
+          EVENT: ${{ github.event_name }}
+          ACTOR: ${{ github.actor }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          mkdir -p ci-logs
+          jq -n \
+            --arg sha "$GITHUB_SHA" \
+            --arg ref "${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" \
+            --arg event "$EVENT" \
+            --arg actor "$ACTOR" \
+            --arg run "$RUN_URL" \
+            --arg at "$(date -u +%FT%TZ)" \
+            --arg install "$INSTALL" \
+            --arg check "$CHECK" \
+            --arg test "$TEST" \
+            '{sha: $sha, ref: $ref, event: $event, actor: $actor, run: $run, at: $at, steps: {install: $install, check: $check, test: $test}}' \
+            > ci-logs/summary.json
+          cat ci-logs/summary.json
+
+      - name: Publish logs
+        if: ${{ always() && github.actor != 'dependabot[bot]' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          slug="$(printf '%s' "${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" | tr '/' '_')"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          work="$RUNNER_TEMP/ci-logs-branch"
+          if git ls-remote --exit-code --heads "$remote" ci-logs > /dev/null 2>&1; then
+            git clone --quiet --branch ci-logs "$remote" "$work"
+          else
+            git init --quiet --initial-branch ci-logs "$work"
+            git -C "$work" remote add origin "$remote"
+          fi
+          rm -rf "$work/runs/$slug"
+          mkdir -p "$work/runs/$slug"
+          cp -R ci-logs/. "$work/runs/$slug/"
+          cd "$work"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit --quiet -m "chore(ci): logs for ${slug} ${GITHUB_SHA::7}"
+          for attempt in 1 2 3; do
+            git push --quiet origin ci-logs && exit 0
+            git pull --quiet --rebase origin ci-logs
+          done
+          exit 1
