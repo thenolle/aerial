@@ -1,0 +1,12 @@
+$ bun test
+bun test v1.4.5 (a7733435c)
+
+::group::test/smoke.test.ts:
+(pass) project is named aerial [0.04ms]
+
+::endgroup::
+
+ 1 pass
+ 0 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [3.00ms]
